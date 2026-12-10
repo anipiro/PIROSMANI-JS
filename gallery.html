@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Gallery — Masterpieces on Oilcloth | Niko Pirosmani</title>
   <meta name="description" content="A gallery of Niko Pirosmani's paintings on black oilcloth: feasts, portraits, and animals." />
+  <meta name="theme-color" content="#1a1410" />
   <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme-init.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -21,6 +23,7 @@
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
+      <button type="button" class="theme-toggle" aria-label="Switch to light theme">☀</button>
     </div>
   </header>
 
@@ -35,17 +38,26 @@
           <button type="button" class="filter" data-category="animals" aria-pressed="false">Animals</button>
           <button type="button" class="filter" data-category="portraits" aria-pressed="false">Portraits</button>
           <button type="button" class="filter" data-category="everyday" aria-pressed="false">Everyday life</button>
+          <button type="button" class="filter" data-category="favorites" aria-pressed="false">Favorites ♥ <span id="favCount">0</span></button>
         </div>
         <div class="search-sort">
-          <input type="search" id="search" placeholder="Search by title" aria-label="Search by title" />
+          <input type="search" id="search" placeholder="Search by title  ( / )" aria-label="Search by title" />
           <select id="sort" aria-label="Sort paintings">
             <option value="default">Museum order</option>
             <option value="az">Title A–Z</option>
             <option value="za">Title Z–A</option>
           </select>
+          <button type="button" id="surprise" class="tool-btn">Surprise me</button>
+          <button type="button" id="clearFavorites" class="tool-btn" hidden>Clear favorites</button>
         </div>
       </div>
       <p id="count" class="count" aria-live="polite"></p>
+      <p id="hint" class="hint"></p>
+
+      <aside id="recent" class="recent" hidden>
+        <h3>Recently viewed in this tab</h3>
+        <ul></ul>
+      </aside>
 
       <div class="gallery-grid"></div>
     </section>
@@ -55,7 +67,7 @@
     <button class="modal-close" aria-label="Close">×</button>
     <button class="modal-prev" aria-label="Previous painting">‹</button>
     <button class="modal-next" aria-label="Next painting">›</button>
-    <div>
+    <div class="modal-frame">
       <img src="" alt="" />
       <p class="modal-caption"></p>
     </div>

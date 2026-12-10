@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Contact — Legacy &amp; Inquiries | Niko Pirosmani</title>
   <meta name="description" content="Contact about the Pirosmani tribute and a brief note on his enduring legacy." />
+  <meta name="theme-color" content="#1a1410" />
   <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme-init.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -21,6 +23,7 @@
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
+      <button type="button" class="theme-toggle" aria-label="Switch to light theme">☀</button>
     </div>
   </header>
 
@@ -55,12 +58,28 @@
             </div>
 
             <div class="field">
+              <label for="painting">Which painting is it about? (optional)</label>
+              <select id="painting" name="painting">
+                <option value="">None in particular</option>
+              </select>
+            </div>
+
+            <fieldset class="field radios">
+              <legend>How did you find this site?</legend>
+              <label><input type="radio" name="source" value="search" /> Search engine</label>
+              <label><input type="radio" name="source" value="friend" /> A friend</label>
+              <label><input type="radio" name="source" value="class" /> In class</label>
+            </fieldset>
+
+            <div class="field">
               <label for="message">Your message</label>
               <textarea id="message" name="message" placeholder="Write your message…" maxlength="500" required></textarea>
               <small id="counter" class="counter">0 / 500</small>
+              <small id="pasteNote" class="paste-note" aria-live="polite"></small>
             </div>
 
             <button type="submit" class="btn">Send message</button>
+            <p class="draft-note">Your text is kept as a draft while this tab is open (the email is not saved).</p>
             <p id="formMsg" class="form-msg" aria-live="polite"></p>
           </fieldset>
         </form>

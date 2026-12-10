@@ -1,3 +1,5 @@
+import { StorageBox } from './storage.js';
+
 const questions = [
   {
     text: 'What did Pirosmani usually paint on?',
@@ -36,10 +38,13 @@ const questions = [
 class Quiz {
   #score = 0;
   #current = 0;
+  #best; // best score ever, kept in localStorage
 
   constructor(questions, box) {
     this.questions = questions;
     this.box = box;
+    this.bestBox = new StorageBox(localStorage, 'pirosmani-quiz-best');
+    this.#best = Number(this.bestBox.read(0));
   }
 
   get finished() {
@@ -122,21 +127,31 @@ class Quiz {
     const title = document.createElement('h3');
     title.textContent = `You got ${this.#score} of ${this.questions.length} right.`;
 
+    const best = document.createElement('p');
+    best.className = 'quiz-feedback';
+
+    if (this.#score > this.#best) {
+      this.#best = this.#score;
+      this.bestBox.write(this.#best);
+      best.textContent = 'That is your new best score.';
+    } else {
+      best.textContent = `Your best so far: ${this.#best} of ${this.questions.length}.`;
+    }
+
     const again = document.createElement('button');
     again.type = 'button';
     again.className = 'btn';
     again.textContent = 'Try again';
     again.addEventListener('click', () => this.start());
 
-    this.box.append(title, again);
+    this.box.append(title, best, again);
     again.focus();
   }
 }
 
-export function setupQuiz() {
-  const box = document.getElementById('quiz');
-  if (!box) return;
-
+// Default export: main.js loads this file with a dynamic import(),
+// only on the page that has a quiz.
+export default function setupQuiz(box) {
   const quiz = new Quiz(questions, box);
   quiz.start();
 }

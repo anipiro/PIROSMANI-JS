@@ -2,7 +2,36 @@
   "name": "pirosmani",
   "version": "1.0.0",
   "description": "A tribute website to Niko Pirosmani",
+  "type": "module",
   "scripts": {
-    "format": "prettier --write \"**/*.js\""
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test": "jest",
+    "test:watch": "jest --watchAll",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,ts}\"",
+    "stats": "node scripts/stats.js",
+    "serve": "npx serve .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,ts}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/jest": "^30.0.0",
+    "chalk": "^6.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "jest": "^30.5.2",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

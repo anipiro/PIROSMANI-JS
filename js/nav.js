@@ -1,23 +1,42 @@
 export function setupNav() {
   const toggle = document.querySelector('.nav-toggle');
   const list = document.querySelector('.nav-list');
+  if (!toggle || !list) return;
+
+  function setOpen(isOpen) {
+    list.classList.toggle('open', isOpen);
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  }
 
   toggle.addEventListener('click', () => {
-    const isOpen = list.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', isOpen);
+    setOpen(!list.classList.contains('open'));
   });
+
+  // Capturing phase (third argument `true`): this runs on the way DOWN,
+  // before any inner handler can call stopPropagation(), so a click
+  // anywhere outside the menu always closes it.
+  document.addEventListener(
+    'click',
+    (event) => {
+      const insideMenu = event.target.closest('nav, .nav-toggle');
+      if (!insideMenu) setOpen(false);
+    },
+    true
+  );
 
   const page = location.pathname.split('/').pop() || 'index.html';
 
   list.querySelectorAll('a').forEach((link) => {
     if (link.getAttribute('href') === page) {
       link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
     }
   });
 }
 
 export function setupToTop() {
   const button = document.getElementById('toTop');
+  if (!button) return;
 
   window.addEventListener('scroll', () => {
     button.classList.toggle('show', window.scrollY > 400);

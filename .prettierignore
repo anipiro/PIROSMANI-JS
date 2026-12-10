@@ -1,0 +1,7 @@
+node_modules/
+js/lib/
+coverage/
+*.html
+*.css
+*.md
+package-lock.json

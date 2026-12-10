@@ -8,12 +8,15 @@ A static tribute website to Niko Pirosmani, the self-taught Georgian painter kno
 
 ## What it does
 
-- **Home page.** A hero section with a greeting that changes with the time of day, a short introduction, and a "painting of the day" picked from the gallery data by date.
-- **Biography.** A short life story and a timeline.
-- **Gallery.** Eight paintings loaded from a JSON file. You can filter by subject (animals, portraits, everyday life), search by title, and sort A–Z or Z–A.
-- **Image viewer.** Clicking a painting opens it large with its caption. Previous and next buttons, the arrow keys and Escape all work.
-- **Style page with a quiz.** Six cards describe Pirosmani's technique, followed by a four-question quiz that marks each answer, shows the score and lets you try again.
-- **Contact form.** Each field is checked on blur and while typing, and the message has a character counter. The form is a front-end demo: it shows a success message but does not send anything.
+- **Home page.** A greeting that changes with the time of day, a visit counter kept in a cookie, and a "painting of the day" picked from the gallery data by date.
+- **Light and dark theme.** The ☀/☾ button switches the theme. The choice is saved in a cookie and applied before the page is drawn, so there is no flash.
+- **Biography.** A short life story and a timeline whose years open and close.
+- **Gallery.** Eight paintings loaded from a JSON file. Filter by subject, search by title (press `/` to jump to the search box), sort A–Z or Z–A, or press "Surprise me".
+- **Favorites.** The ♡ on each card saves the painting in `localStorage`. Favorites stay after the browser is closed and stay in sync between open tabs.
+- **Recently viewed.** The last four paintings opened in this tab, kept in `sessionStorage`.
+- **Image viewer.** Clicking a painting opens it large with its caption. Previous and next buttons, the arrow keys and Escape all work, and the next picture is loaded in the background.
+- **Style page with a quiz.** Six cards describe Pirosmani's technique, followed by a four-question quiz. The best score is saved.
+- **Contact form.** Each field is checked on blur and while typing. The painting list is filled from the JSON data. A draft is kept in `sessionStorage` while the tab is open (without the email address). The form is a front-end demo: it shows a success message but does not send anything.
 
 ![Gallery page with filters, search and sorting](screenshots/gallery-desktop.png)
 
@@ -24,23 +27,34 @@ A static tribute website to Niko Pirosmani, the self-taught Georgian painter kno
 | Part | Technology |
 | --- | --- |
 | Pages | HTML5, one file per page |
-| Styling | CSS3, a single stylesheet (`css/style.css`) |
-| Behaviour | Vanilla JavaScript, ES modules |
+| Styling | CSS3, one stylesheet (`css/style.css`) with a light theme |
+| Behaviour | Vanilla JavaScript, ES modules, no framework |
+| Gallery logic | TypeScript in `src/`, compiled to `js/lib/` |
 | Data | `data/paintings.json`, loaded with `fetch` |
-| Formatting | Prettier (`.prettierrc`) |
+| Tests | Jest with ts-jest |
+| Code quality | ESLint, Prettier, Husky and lint-staged |
 | Hosting | GitHub Pages |
 
-There is no build step and no runtime dependency. The five pages (`index.html`, `bio.html`, `gallery.html`, `style.html`, `contact.html`) all load `js/main.js`, which imports the other modules and starts each one when the page is ready.
+The compiled files in `js/lib/` are committed, so the site still runs on GitHub Pages without a build step. The five pages all load `js/main.js`, which imports the other modules and starts each one.
 
 | File | What it does |
 | --- | --- |
-| `js/nav.js` | Mobile menu toggle, active link, back-to-top button |
+| `js/main.js` | Entry point; loads the quiz with a dynamic `import()` |
+| `js/nav.js` | Mobile menu, active link, back-to-top button |
+| `js/theme-init.js`, `js/theme.js` | Theme cookie and the theme button |
+| `js/cookies.js` | `setCookie`, `getCookie`, `deleteCookie` |
+| `js/storage.js` | `StorageBox` constructor function for JSON in Web Storage |
+| `js/lists.js` | `SavedList` class and its subclasses `Favorites` and `RecentList` |
 | `js/painting.js` | `Painting` class and loading the JSON data |
-| `js/gallery.js` | Cards, filters, search and sorting |
+| `js/gallery.js` | Cards, filters, search, sorting, favorites, recently viewed |
 | `js/modal.js` | The large image viewer |
-| `js/home.js` | Greeting and painting of the day |
-| `js/form.js` | Contact form checks |
+| `js/home.js` | Greeting, visit counter, painting of the day |
+| `js/timeline.js` | Opening and closing the biography timeline |
+| `js/form.js` | Contact form checks and draft |
 | `js/quiz.js` | `Quiz` class with private fields |
+| `js/utils.js` | `debounce`, `loadImage`, `wait`, `slugify` |
+| `src/*.ts` | Typed filtering, sorting and validation, with Jest tests |
+| `scripts/stats.js` | Node script that prints a coloured report of the data with chalk |
 
 ## Run it locally
 
@@ -52,14 +66,22 @@ cd PIROSMANI
 npx serve .
 ```
 
-Any static server works, for example `python -m http.server 8000` or the Live Server extension in VS Code. Then open the address the server prints.
+Any static server works, for example `python -m http.server 8000` or the Live Server extension in VS Code.
 
-To format the JavaScript with Prettier:
+## Development
+
+Node 22 is listed in `.nvmrc` (`nvm use`).
 
 ```sh
-npm install --save-dev prettier
-npm run format
+npm install        # also sets up the Git hooks (Husky)
+npm run build      # compile src/*.ts into js/lib/
+npm test           # run the Jest tests
+npm run lint       # ESLint
+npm run format     # Prettier
+npm run stats      # coloured report of the painting data
 ```
+
+Before each commit, Husky runs lint-staged, which runs ESLint and Prettier on the changed files only. Before each push it runs the tests.
 
 ## Credits
 

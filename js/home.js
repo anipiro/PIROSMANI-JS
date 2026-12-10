@@ -1,4 +1,6 @@
 import Painting from './painting.js';
+import { getCookie, setCookie } from './cookies.js';
+import { Favorites } from './lists.js';
 
 export function showGreeting() {
   const greeting = document.getElementById('greeting');
@@ -15,6 +17,32 @@ export function showGreeting() {
   }
 }
 
+// Counts visits in a cookie. sessionStorage remembers that this tab was
+// already counted, so moving between pages does not add more visits.
+export function countVisit() {
+  const box = document.getElementById('visits');
+  if (!box) return;
+
+  // Cookies are always strings, so convert to a number. Number(null) is 0.
+  let visits = Number(getCookie('visits')) || 0;
+
+  if (!sessionStorage.getItem('visit-counted')) {
+    visits++;
+    setCookie('visits', String(visits));
+    sessionStorage.setItem('visit-counted', 'yes');
+  }
+
+  box.textContent =
+    visits <= 1
+      ? 'Welcome! This is your first visit.'
+      : `Welcome back. This is visit number ${visits}.`;
+
+  const favorites = new Favorites();
+  if (favorites.size > 0) {
+    box.textContent += ` ${favorites.describe()}`;
+  }
+}
+
 export async function showDailyPainting() {
   const box = document.getElementById('daily');
   if (!box) return;
@@ -26,7 +54,7 @@ export async function showDailyPainting() {
 
     const image = box.querySelector('img');
     image.src = painting.image;
-    image.alt = `${painting.title} by Niko Pirosmani`;
+    image.alt = painting.alt;
 
     box.querySelector('h3').textContent = painting.title;
     box.querySelector('.daily-details').textContent = painting.details;

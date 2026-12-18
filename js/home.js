@@ -1,6 +1,7 @@
 import Painting from './painting.js';
 import { getCookie, setCookie } from './cookies.js';
 import { Favorites } from './lists.js';
+import { StorageBox } from './storage.js';
 
 export function showGreeting() {
   const greeting = document.getElementById('greeting');
@@ -26,10 +27,12 @@ export function countVisit() {
   // Cookies are always strings, so convert to a number. Number(null) is 0.
   let visits = Number(getCookie('visits')) || 0;
 
-  if (!sessionStorage.getItem('visit-counted')) {
+  const counted = new StorageBox('sessionStorage', 'visit-counted');
+
+  if (!counted.read(false)) {
     visits++;
     setCookie('visits', String(visits));
-    sessionStorage.setItem('visit-counted', 'yes');
+    counted.write(true);
   }
 
   box.textContent =

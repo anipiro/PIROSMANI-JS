@@ -18,17 +18,14 @@ export function setCookie(name, value, days = 365) {
 }
 
 export function getCookie(name) {
-  if (document.cookie === '') return null;
+  // Compare encoded names: decoding a foreign, broken cookie would throw.
+  const wanted = encodeURIComponent(name);
 
   for (const pair of document.cookie.split('; ')) {
     const [key, ...rest] = pair.split('=');
-    if (decodeURIComponent(key) === name) {
+    if (key === wanted) {
       return decodeURIComponent(rest.join('='));
     }
   }
   return null;
-}
-
-export function deleteCookie(name) {
-  document.cookie = `${encodeURIComponent(name)}=; path=/; max-age=0`;
 }

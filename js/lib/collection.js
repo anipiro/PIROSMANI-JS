@@ -55,6 +55,3 @@ export function randomIndex(list, avoid = -1) {
     } while (index === avoid);
     return index;
 }
-export function lastItem(list) {
-    return list.at(-1);
-}

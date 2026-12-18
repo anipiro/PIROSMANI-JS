@@ -24,10 +24,13 @@ export function setupNav() {
     true
   );
 
-  const page = location.pathname.split('/').pop() || 'index.html';
+  // Some servers (for example `npx serve`) open gallery.html as /gallery,
+  // so the ".html" ending is removed before comparing.
+  const withoutEnding = (path) => path.replace('.html', '');
+  const page = withoutEnding(location.pathname.split('/').pop()) || 'index';
 
   list.querySelectorAll('a').forEach((link) => {
-    if (link.getAttribute('href') === page) {
+    if (withoutEnding(link.getAttribute('href')) === page) {
       link.classList.add('active');
       link.setAttribute('aria-current', 'page');
     }

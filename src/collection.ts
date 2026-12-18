@@ -1,5 +1,6 @@
 import { Filter } from './types.js';
 import type {
+  Choice,
   PaintingData,
   SortOrder,
   Subject,
@@ -10,7 +11,7 @@ import type {
 // as long as they have the fields of PaintingData.
 export function filterPaintings<T extends PaintingData>(
   list: T[],
-  choice: string,
+  choice: Choice,
   text: string,
   favorites: string[] = []
 ): T[] {
@@ -77,8 +78,4 @@ export function randomIndex<T>(list: T[], avoid = -1): number {
   } while (index === avoid);
 
   return index;
-}
-
-export function lastItem<T>(list: T[]): T | undefined {
-  return list.at(-1);
 }

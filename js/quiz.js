@@ -43,7 +43,7 @@ class Quiz {
   constructor(questions, box) {
     this.questions = questions;
     this.box = box;
-    this.bestBox = new StorageBox(localStorage, 'pirosmani-quiz-best');
+    this.bestBox = new StorageBox('localStorage', 'pirosmani-quiz-best');
     this.#best = Number(this.bestBox.read(0));
   }
 

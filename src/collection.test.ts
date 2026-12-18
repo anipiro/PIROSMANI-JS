@@ -1,7 +1,6 @@
 import {
   countBySubject,
   filterPaintings,
-  lastItem,
   randomIndex,
   sortPaintings,
 } from './collection.js';
@@ -81,6 +80,10 @@ describe('sortPaintings', () => {
     expect(sortPaintings(paintings, 'za')[0].title).toBe('Lion');
   });
 
+  test('default keeps the original order', () => {
+    expect(sortPaintings(paintings, 'default')).toEqual(paintings);
+  });
+
   test('does not change the original array', () => {
     const before = paintings.map((p) => p.title);
     sortPaintings(paintings, 'az');
@@ -109,9 +112,4 @@ describe('randomIndex', () => {
     expect(randomIndex([], 0)).toBe(-1);
     expect(randomIndex(['only'], 0)).toBe(0);
   });
-});
-
-test('lastItem returns the last element or undefined', () => {
-  expect(lastItem([1, 2, 3])).toBe(3);
-  expect(lastItem([])).toBeUndefined();
 });

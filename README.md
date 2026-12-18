@@ -42,7 +42,7 @@ The compiled files in `js/lib/` are committed, so the site still runs on GitHub 
 | `js/main.js` | Entry point; loads the quiz with a dynamic `import()` |
 | `js/nav.js` | Mobile menu, active link, back-to-top button |
 | `js/theme-init.js`, `js/theme.js` | Theme cookie and the theme button |
-| `js/cookies.js` | `setCookie`, `getCookie`, `deleteCookie` |
+| `js/cookies.js` | `setCookie`, `getCookie` |
 | `js/storage.js` | `StorageBox` constructor function for JSON in Web Storage |
 | `js/lists.js` | `SavedList` class and its subclasses `Favorites` and `RecentList` |
 | `js/painting.js` | `Painting` class and loading the JSON data |

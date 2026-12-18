@@ -60,7 +60,7 @@ export function setupForm() {
 
   // The draft lives in sessionStorage: it survives a refresh,
   // but disappears when the tab is closed.
-  const draftBox = new StorageBox(sessionStorage, 'pirosmani-contact-draft');
+  const draftBox = new StorageBox('sessionStorage', 'pirosmani-contact-draft');
   let sent = false;
 
   function readForm() {

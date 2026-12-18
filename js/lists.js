@@ -4,9 +4,9 @@ import { StorageBox } from './storage.js';
 export class SavedList {
   #listeners = []; // private: only code inside this class can see it
 
-  constructor(storage, key) {
-    this._box = new StorageBox(storage, key); // "_" = protected by convention
-    this._items = this._box.read([]);
+  constructor(kind, key) {
+    this._box = new StorageBox(kind, key); // "_" = protected by convention
+    this._items = this._load();
   }
 
   get key() {
@@ -57,13 +57,19 @@ export class SavedList {
 
   // Read the list again, e.g. after another tab changed it.
   reload() {
-    this._items = this._box.read([]);
+    this._items = this._load();
     this.#notify();
   }
 
   // Callback: `listener` is called every time the list changes.
   onChange(listener) {
     this.#listeners.push(listener);
+  }
+
+  // Storage can be edited by hand, so accept only a real array.
+  _load() {
+    const saved = this._box.read([]);
+    return Array.isArray(saved) ? saved : [];
   }
 
   _save() {
@@ -79,7 +85,7 @@ export class SavedList {
 // localStorage: stays after the browser is closed and is shared by all tabs.
 export class Favorites extends SavedList {
   constructor() {
-    super(localStorage, 'pirosmani-favorites');
+    super('localStorage', 'pirosmani-favorites');
   }
 
   // Overrides SavedList.clear, then calls the parent version with super.
@@ -104,7 +110,7 @@ export class RecentList extends SavedList {
   static LIMIT = 4;
 
   constructor() {
-    super(sessionStorage, 'pirosmani-recent');
+    super('sessionStorage', 'pirosmani-recent');
   }
 
   // Overrides add: newest first, no duplicates, at most LIMIT items.

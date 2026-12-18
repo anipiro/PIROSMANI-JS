@@ -185,7 +185,8 @@ export async function setupGallery() {
     const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(
       event.target.tagName
     );
-    if (event.key === '/' && !typing) {
+    const modalIsOpen = document.body.classList.contains('no-scroll');
+    if (event.key === '/' && !typing && !modalIsOpen) {
       event.preventDefault();
       search.focus();
     }
@@ -208,6 +209,9 @@ export async function setupGallery() {
   grid.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || !event.target.classList.contains('card'))
       return;
+    // Without this the same Enter press also "clicks" the close button,
+    // because openModal() moves the focus there, and the viewer closes at once.
+    event.preventDefault();
     openModal(visible, Number(event.target.dataset.index));
   });
 

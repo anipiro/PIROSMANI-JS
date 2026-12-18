@@ -21,9 +21,11 @@ function updateButton(button) {
     'aria-label',
     isLight ? 'Switch to dark theme' : 'Switch to light theme'
   );
+}
 
-  // getComputedStyle gives the color the browser actually uses after CSS
-  // is applied, so the phone's address bar can match the page.
+// getComputedStyle gives the color the browser actually uses after CSS
+// is applied, so the phone's address bar can match the page.
+function updateThemeColor() {
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute(
     'content',
@@ -36,9 +38,17 @@ export function setupTheme() {
   if (!button) return;
 
   updateButton(button);
+  updateThemeColor();
 
   button.addEventListener('click', () => {
     settings.theme = settings.theme === 'light' ? 'dark' : 'light';
     updateButton(button);
+    updateThemeColor();
+  });
+
+  // The background changes slowly (CSS transition), so its final color is
+  // known only when the transition has ended.
+  document.body.addEventListener('transitionend', (event) => {
+    if (event.target === document.body) updateThemeColor();
   });
 }

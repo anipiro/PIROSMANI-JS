@@ -17,6 +17,11 @@ describe('getFieldError', () => {
     expect(getFieldError('email', 'nino@example')).not.toBe('');
   });
 
+  test('name needs at least 2 letters', () => {
+    expect(getFieldError('name', 'A')).not.toBe('');
+    expect(getFieldError('name', 'Ani')).toBe('');
+  });
+
   // Boundary value analysis: test right below and right at the limit.
   test('message needs at least the minimum length', () => {
     expect(getFieldError('message', 'a'.repeat(MIN_MESSAGE - 1))).not.toBe('');

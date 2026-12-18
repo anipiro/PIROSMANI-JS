@@ -1,5 +1,4 @@
 node_modules/
-js/lib/
 coverage/
 *.html
 *.css

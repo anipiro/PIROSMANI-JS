@@ -1,10 +1,9 @@
+import { jest } from '@jest/globals';
 import {
-  fail,
   getFieldError,
-  isSubject,
   MIN_MESSAGE,
   parsePaintings,
-} from './validate.js';
+} from '../js/lib/validate.js';
 
 describe('getFieldError', () => {
   test('empty or blank fields are required', () => {
@@ -56,12 +55,8 @@ describe('parsePaintings', () => {
   });
 });
 
-test('isSubject only accepts the three subjects', () => {
-  expect(isSubject('animals')).toBe(true);
-  expect(isSubject('landscape')).toBe(false);
-  expect(isSubject(42)).toBe(false);
-});
-
-test('fail always throws', () => {
-  expect(() => fail('boom')).toThrow('boom');
+test('skips items that are not objects', () => {
+  const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  expect(parsePaintings([null, 'Lion', 42])).toEqual([]);
+  spy.mockRestore();
 });

@@ -29,13 +29,13 @@ A static tribute website to Niko Pirosmani, the self-taught Georgian painter kno
 | Pages | HTML5, one file per page |
 | Styling | CSS3, one stylesheet (`css/style.css`) with a light theme |
 | Behaviour | Vanilla JavaScript, ES modules, no framework |
-| Gallery logic | TypeScript in `src/`, compiled to `js/lib/` |
+| Gallery logic | Plain functions in `js/lib/`, separate from the DOM code |
 | Data | `data/paintings.json`, loaded with `fetch` |
-| Tests | Jest with ts-jest |
+| Tests | Jest |
 | Code quality | ESLint, Prettier, Husky and lint-staged |
 | Hosting | GitHub Pages |
 
-The compiled files in `js/lib/` are committed, so the site still runs on GitHub Pages without a build step. The five pages all load `js/main.js`, which imports the other modules and starts each one.
+There is no build step: the browser runs the same files that are in the repository. The five pages all load `js/main.js`, which imports the other modules and starts each one.
 
 | File | What it does |
 | --- | --- |
@@ -53,7 +53,8 @@ The compiled files in `js/lib/` are committed, so the site still runs on GitHub 
 | `js/form.js` | Contact form checks and draft |
 | `js/quiz.js` | `Quiz` class with private fields |
 | `js/utils.js` | `debounce`, `loadImage`, `wait`, `slugify` |
-| `src/*.ts` | Typed filtering, sorting and validation, with Jest tests |
+| `js/lib/*.js` | Filtering, sorting and validation |
+| `tests/*.test.js` | Jest tests for `js/lib/` |
 | `scripts/stats.js` | Node script that prints a coloured report of the data with chalk |
 
 ## Run it locally
@@ -74,7 +75,6 @@ Node 22 is listed in `.nvmrc` (`nvm use`).
 
 ```sh
 npm install        # also sets up the Git hooks (Husky)
-npm run build      # compile src/*.ts into js/lib/
 npm test           # run the Jest tests
 npm run lint       # ESLint
 npm run format     # Prettier

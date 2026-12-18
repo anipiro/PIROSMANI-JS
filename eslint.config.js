@@ -1,11 +1,10 @@
-// ESLint finds likely bugs (unused variables, unreachable code, `any`...).
+// ESLint finds likely bugs (unused variables, unreachable code, `==`...).
 // Prettier only handles formatting. (lecture 10)
 import js from '@eslint/js';
-import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/', 'js/lib/', 'coverage/'] },
+  { ignores: ['node_modules/', 'coverage/'] },
 
   js.configs.recommended,
 
@@ -28,21 +27,13 @@ export default [
 
   // Node scripts and config files
   {
-    files: ['scripts/**/*.js', '*.config.js', '*.config.cjs'],
+    files: ['scripts/**/*.js', 'tests/**/*.js', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
 
-  // TypeScript
-  ...tseslint.configs.recommended.map((config) => ({
-    ...config,
-    files: ['src/**/*.ts'],
-  })),
+  // Tests also have describe, test and expect
   {
-    files: ['src/**/*.ts'],
-    rules: { '@typescript-eslint/no-explicit-any': 'error' },
-  },
-  {
-    files: ['src/**/*.test.ts'],
+    files: ['tests/**/*.test.js'],
     languageOptions: { globals: globals.jest },
   },
 ];

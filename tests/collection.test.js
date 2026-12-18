@@ -3,11 +3,10 @@ import {
   filterPaintings,
   randomIndex,
   sortPaintings,
-} from './collection.js';
-import { Filter } from './types.js';
-import type { PaintingData } from './types.js';
+} from '../js/lib/collection.js';
+import { Filter } from '../js/lib/filter.js';
 
-const paintings: PaintingData[] = [
+const paintings = [
   {
     title: 'Lion',
     image: 'lion.jpg',

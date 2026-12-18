@@ -9,9 +9,9 @@ export function createElement(tag, className, text = '') {
 export function debounce(callback, delay) {
   let timer;
 
-  return function () {
+  return function (...args) {
     clearTimeout(timer);
-    timer = setTimeout(callback, delay);
+    timer = setTimeout(() => callback(...args), delay);
   };
 }
 

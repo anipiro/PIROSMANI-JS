@@ -3,49 +3,42 @@ import { SUBJECTS } from './filter.js';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_MESSAGE = 10;
 
-// One rule (a function) for every field name. '' means the text is fine.
-const rules = {
-  name: (value) => (value.length < 2 ? 'Write at least 2 letters.' : ''),
-  email: (value) =>
-    EMAIL_PATTERN.test(value) ? '' : 'Enter an email like name@example.com.',
-  message: (value) =>
-    value.length < MIN_MESSAGE
-      ? `Write at least ${MIN_MESSAGE} characters.`
-      : '',
-};
+// Returns the error text, or '' when the value is fine.
+export function getFieldError(field, text) {
+  const value = text.trim();
 
-export function getFieldError(field, raw) {
-  const value = raw.trim();
-  if (value === '') return 'This field is required.';
-  return rules[field](value);
+  if (value === '') {
+    return 'This field is required.';
+  }
+  if (field === 'name' && value.length < 2) {
+    return 'Write at least 2 letters.';
+  }
+  if (field === 'email' && !EMAIL_PATTERN.test(value)) {
+    return 'Enter an email like name@example.com.';
+  }
+  if (field === 'message' && value.length < MIN_MESSAGE) {
+    return `Write at least ${MIN_MESSAGE} characters.`;
+  }
+  return '';
 }
 
 function isPainting(item) {
-  if (typeof item !== 'object' || item === null) return false;
-
   return (
-    typeof item.title === 'string' &&
+    typeof item?.title === 'string' &&
     typeof item.image === 'string' &&
-    typeof item.details === 'string' &&
-    typeof item.about === 'string' &&
     SUBJECTS.includes(item.category)
   );
 }
 
-// The JSON could be anything, so it is checked before it is used.
-// Broken items are skipped with a warning.
+// Keeps only the correct paintings from the JSON file.
 export function parsePaintings(data) {
   if (!Array.isArray(data)) {
     throw new Error('Painting data must be an array.');
   }
 
-  return data.filter((item, index) => {
-    const isGood = isPainting(item);
-    if (!isGood) {
-      console.warn(
-        `Skipped painting number ${index + 1}: a field is missing or wrong.`
-      );
-    }
-    return isGood;
+  return data.filter((item) => {
+    const isCorrect = isPainting(item);
+    if (!isCorrect) console.warn('Skipped a wrong painting:', item);
+    return isCorrect;
   });
 }

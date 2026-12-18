@@ -1,11 +1,8 @@
 import { getCookie, setCookie } from './cookies.js';
 
-// Object literal with a getter and a setter (lecture 5).
-// Reading settings.theme reads the cookie; assigning to it saves the cookie
-// and updates the page.
-export const settings = {
+const settings = {
   get theme() {
-    return getCookie('theme') === 'light' ? 'light' : 'dark';
+    return getCookie('theme') || 'dark';
   },
 
   set theme(value) {
@@ -14,41 +11,36 @@ export const settings = {
   },
 };
 
-function updateButton(button) {
-  const isLight = settings.theme === 'light';
-  button.textContent = isLight ? '☾' : '☀';
-  button.setAttribute(
-    'aria-label',
-    isLight ? 'Switch to dark theme' : 'Switch to light theme'
-  );
-}
-
-// getComputedStyle gives the color the browser actually uses after CSS
-// is applied, so the phone's address bar can match the page.
+// Colors the top bar of a phone browser like the page background.
 function updateThemeColor() {
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute(
-    'content',
-    getComputedStyle(document.body).backgroundColor
-  );
+  const color = getComputedStyle(document.body).backgroundColor;
+  meta?.setAttribute('content', color);
 }
 
 export function setupTheme() {
   const button = document.querySelector('.theme-toggle');
   if (!button) return;
 
-  updateButton(button);
-  updateThemeColor();
+  function updateButton() {
+    if (settings.theme === 'light') {
+      button.textContent = '☾';
+      button.setAttribute('aria-label', 'Switch to dark theme');
+    } else {
+      button.textContent = '☀';
+      button.setAttribute('aria-label', 'Switch to light theme');
+    }
+  }
 
   button.addEventListener('click', () => {
     settings.theme = settings.theme === 'light' ? 'dark' : 'light';
-    updateButton(button);
+    updateButton();
     updateThemeColor();
   });
 
-  // The background changes slowly (CSS transition), so its final color is
-  // known only when the transition has ended.
-  document.body.addEventListener('transitionend', (event) => {
-    if (event.target === document.body) updateThemeColor();
-  });
+  // The background changes slowly, so read the color again at the end.
+  document.body.addEventListener('transitionend', updateThemeColor);
+
+  updateButton();
+  updateThemeColor();
 }

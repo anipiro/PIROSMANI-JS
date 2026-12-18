@@ -1,5 +1,3 @@
-// ESLint finds likely bugs (unused variables, unreachable code, `==`...).
-// Prettier only handles formatting. (lecture 10)
 import js from '@eslint/js';
 import globals from 'globals';
 
@@ -18,7 +16,7 @@ export default [
       eqeqeq: 'error',
     },
   },
-  // theme-init.js is a classic script that uses `var` on purpose.
+  // A normal script, not a module
   {
     files: ['js/theme-init.js'],
     languageOptions: { sourceType: 'script' },

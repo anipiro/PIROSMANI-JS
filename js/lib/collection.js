@@ -1,58 +1,47 @@
 import { Filter, SUBJECTS } from './filter.js';
 
-// Returns a new array with the paintings that match the filter and the search text.
 export function filterPaintings(list, choice, text, favorites = []) {
   const query = text.trim().toLowerCase();
+  let result = list;
 
-  return list.filter((painting) => {
-    let inChoice;
-
-    if (choice === Filter.All) {
-      inChoice = true;
-    } else if (choice === Filter.Favorites) {
-      inChoice = favorites.includes(painting.title);
-    } else {
-      inChoice = painting.category === choice;
-    }
-
-    return inChoice && painting.title.toLowerCase().includes(query);
-  });
-}
-
-// Returns a sorted copy. slice() keeps the original order untouched,
-// because sort() would otherwise change the array it is called on.
-export function sortPaintings(list, order) {
-  const copy = list.slice();
-
-  switch (order) {
-    case 'az':
-      return copy.sort((a, b) => a.title.localeCompare(b.title));
-    case 'za':
-      return copy.sort((a, b) => b.title.localeCompare(a.title));
-    default:
-      return copy;
+  if (choice === Filter.Favorites) {
+    result = list.filter((painting) => favorites.includes(painting.title));
+  } else if (choice !== Filter.All) {
+    result = list.filter((painting) => painting.category === choice);
   }
+
+  return result.filter((painting) =>
+    painting.title.toLowerCase().includes(query)
+  );
 }
 
-// Returns pairs such as ['animals', 3].
+export function sortPaintings(list, order) {
+  const copy = list.slice(); // sort() would change the original array
+
+  if (order === 'az') {
+    copy.sort((a, b) => a.title.localeCompare(b.title));
+  } else if (order === 'za') {
+    copy.sort((a, b) => b.title.localeCompare(a.title));
+  }
+  return copy;
+}
+
+// Returns pairs like ['animals', 3].
 export function countBySubject(list) {
   return SUBJECTS.map((subject) => {
-    const count = list.filter(
-      (painting) => painting.category === subject
-    ).length;
-    return [subject, count];
+    const found = list.filter((painting) => painting.category === subject);
+    return [subject, found.length];
   });
 }
 
-// Picks a random index, different from `avoid` when the list has more than one item.
-export function randomIndex(list, avoid = -1) {
-  if (list.length === 0) return -1;
-  if (list.length === 1) return 0;
+// A random index that is different from the previous one.
+export function randomIndex(list, previous = -1) {
+  if (list.length < 2) return list.length - 1;
 
   let index;
   do {
     index = Math.floor(Math.random() * list.length);
-  } while (index === avoid);
+  } while (index === previous);
 
   return index;
 }

@@ -1,4 +1,5 @@
 import { StorageBox } from './storage.js';
+import { createElement } from './utils.js';
 
 const questions = [
   {
@@ -38,17 +39,15 @@ const questions = [
 class Quiz {
   #score = 0;
   #current = 0;
-  #best; // best score ever, kept in localStorage
 
   constructor(questions, box) {
     this.questions = questions;
     this.box = box;
-    this.bestBox = new StorageBox('localStorage', 'pirosmani-quiz-best');
-    this.#best = Number(this.bestBox.read(0));
+    this.best = new StorageBox('localStorage', 'pirosmani-quiz-best');
   }
 
-  get finished() {
-    return this.#current >= this.questions.length;
+  get isFinished() {
+    return this.#current === this.questions.length;
   }
 
   start() {
@@ -59,98 +58,75 @@ class Quiz {
 
   showQuestion() {
     const { text, options } = this.questions[this.#current];
-    this.box.innerHTML = '';
-
-    const step = document.createElement('p');
-    step.className = 'quiz-step';
-    step.textContent = `Question ${this.#current + 1} of ${this.questions.length}`;
-
-    const title = document.createElement('h3');
-    title.textContent = text;
-
-    const list = document.createElement('div');
-    list.className = 'quiz-options';
+    const step = `Question ${this.#current + 1} of ${this.questions.length}`;
+    const list = createElement('div', 'quiz-options');
 
     options.forEach((option, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'quiz-option';
-      button.textContent = option;
-      button.addEventListener('click', () => this.answer(index, list));
+      const button = createElement('button', 'quiz-option', option);
+      button.addEventListener('click', () => this.checkAnswer(index));
       list.append(button);
     });
 
-    this.box.append(step, title, list);
+    this.box.innerHTML = '';
+    this.box.append(
+      createElement('p', 'quiz-step', step),
+      createElement('h3', '', text),
+      list
+    );
   }
 
-  answer(index, list) {
+  checkAnswer(index) {
     const correct = this.questions[this.#current].answer;
-    const buttons = list.querySelectorAll('button');
+    const buttons = this.box.querySelectorAll('.quiz-option');
 
     buttons.forEach((button) => {
       button.disabled = true;
     });
     buttons[correct].classList.add('right');
 
-    const feedback = document.createElement('p');
-    feedback.className = 'quiz-feedback';
-
+    let message = 'Correct.';
     if (index === correct) {
       this.#score++;
-      feedback.textContent = 'Correct.';
     } else {
       buttons[index].classList.add('wrong');
-      feedback.textContent = `Not quite. The answer is "${buttons[correct].textContent}".`;
+      message = `Not quite. The answer is "${buttons[correct].textContent}".`;
     }
+    this.box.append(createElement('p', 'quiz-feedback', message));
 
     this.#current++;
-
-    const next = document.createElement('button');
-    next.type = 'button';
-    next.className = 'btn';
-    next.textContent = this.finished ? 'See my result' : 'Next question';
-    next.addEventListener('click', () => {
-      if (this.finished) {
-        this.showResult();
-      } else {
-        this.showQuestion();
-      }
-    });
-
-    this.box.append(feedback, next);
-    next.focus();
+    if (this.isFinished) {
+      this.addButton('See my result', () => this.showResult());
+    } else {
+      this.addButton('Next question', () => this.showQuestion());
+    }
   }
 
   showResult() {
-    this.box.innerHTML = '';
+    const total = this.questions.length;
+    const best = this.best.read(0);
+    let message = `Your best so far: ${best} of ${total}.`;
 
-    const title = document.createElement('h3');
-    title.textContent = `You got ${this.#score} of ${this.questions.length} right.`;
-
-    const best = document.createElement('p');
-    best.className = 'quiz-feedback';
-
-    if (this.#score > this.#best) {
-      this.#best = this.#score;
-      this.bestBox.write(this.#best);
-      best.textContent = 'That is your new best score.';
-    } else {
-      best.textContent = `Your best so far: ${this.#best} of ${this.questions.length}.`;
+    if (this.#score > best) {
+      this.best.write(this.#score);
+      message = 'That is your new best score.';
     }
 
-    const again = document.createElement('button');
-    again.type = 'button';
-    again.className = 'btn';
-    again.textContent = 'Try again';
-    again.addEventListener('click', () => this.start());
+    this.box.innerHTML = '';
+    this.box.append(
+      createElement('h3', '', `You got ${this.#score} of ${total} right.`),
+      createElement('p', 'quiz-feedback', message)
+    );
+    this.addButton('Try again', () => this.start());
+  }
 
-    this.box.append(title, best, again);
-    again.focus();
+  addButton(text, onClick) {
+    const button = createElement('button', 'btn', text);
+    button.addEventListener('click', onClick);
+    this.box.append(button);
+    button.focus();
   }
 }
 
-// Default export: main.js loads this file with a dynamic import(),
-// only on the page that has a quiz.
 export default function setupQuiz(box) {
   const quiz = new Quiz(questions, box);
   quiz.start();

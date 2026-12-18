@@ -2,49 +2,37 @@ import Painting from './painting.js';
 import { setupModal } from './modal.js';
 import { Favorites, RecentList } from './lists.js';
 import * as lib from './lib/index.js';
-import { debounce } from './utils.js';
+import { createElement, debounce } from './utils.js';
+
+function updateHeart(button, isFavorite) {
+  button.textContent = isFavorite ? '♥' : '♡';
+  button.setAttribute('aria-pressed', isFavorite);
+  button.setAttribute('aria-label', `Favorite: ${button.dataset.title}`);
+}
 
 function createCard(painting, index, isFavorite) {
-  const card = document.createElement('article');
-  card.className = 'card';
-  card.tabIndex = 0;
+  const card = createElement('article', 'card');
+  card.tabIndex = 0; // the card can be reached with the Tab key
   card.dataset.index = index;
   card.dataset.id = painting.id;
 
   const image = document.createElement('img');
   image.alt = painting.alt;
-  image.loading = 'lazy';
-  // The `load` event fires when the picture has arrived; then it fades in.
   image.addEventListener('load', () => image.classList.add('loaded'));
   image.src = painting.image;
 
-  const favorite = document.createElement('button');
-  favorite.type = 'button';
-  favorite.className = 'fav';
-  favorite.dataset.title = painting.title;
-  setFavoriteButton(favorite, isFavorite);
+  const heart = createElement('button', 'fav');
+  heart.dataset.title = painting.title;
+  updateHeart(heart, isFavorite);
 
-  const body = document.createElement('div');
-  body.className = 'card-body';
-
-  const title = document.createElement('h3');
-  title.textContent = painting.title;
-
-  const details = document.createElement('p');
-  details.textContent = painting.details;
-
-  body.append(title, details);
-  card.append(image, favorite, body);
-  return card;
-}
-
-function setFavoriteButton(button, isFavorite) {
-  button.textContent = isFavorite ? '♥' : '♡';
-  button.setAttribute('aria-pressed', String(isFavorite));
-  button.setAttribute(
-    'aria-label',
-    `${isFavorite ? 'Remove' : 'Add'} ${button.dataset.title} ${isFavorite ? 'from' : 'to'} favorites`
+  const body = createElement('div', 'card-body');
+  body.append(
+    createElement('h3', '', painting.title),
+    createElement('p', '', painting.details)
   );
+
+  card.append(image, heart, body);
+  return card;
 }
 
 export async function setupGallery() {
@@ -57,7 +45,7 @@ export async function setupGallery() {
   const count = document.getElementById('count');
   const hint = document.getElementById('hint');
   const surprise = document.getElementById('surprise');
-  const clearFavorites = document.getElementById('clearFavorites');
+  const clearButton = document.getElementById('clearFavorites');
   const favoriteCount = document.getElementById('favCount');
   const recentBox = document.getElementById('recent');
 
@@ -65,31 +53,32 @@ export async function setupGallery() {
   const recent = new RecentList();
   const openModal = setupModal((painting) => recent.add(painting.title));
 
-  let paintings = [];
-  let visible = [];
+  let paintings = []; // all paintings
+  let visible = []; // paintings on the screen now
   let choice = lib.Filter.All;
+  let lastRandom = -1;
 
   try {
     paintings = await Painting.loadAll();
   } catch (error) {
     console.error(error);
-    // fetch rejects with a TypeError when there is no network at all.
-    count.textContent =
-      error instanceof TypeError
-        ? 'You seem to be offline. Connect and refresh the page.'
-        : 'The paintings could not be loaded. Refresh the page to try again.';
+    // fetch gives a TypeError when there is no internet
+    if (error instanceof TypeError) {
+      count.textContent = 'You seem to be offline.';
+    } else {
+      count.textContent = 'The paintings could not be loaded.';
+    }
     return;
   }
 
   function render() {
-    const text = search.value.trim();
-    const filtered = lib.filterPaintings(
+    const found = lib.filterPaintings(
       paintings,
       choice,
-      text,
+      search.value,
       favorites.items
     );
-    visible = lib.sortPaintings(filtered, sort.value);
+    visible = lib.sortPaintings(found, sort.value);
 
     grid.innerHTML = '';
     visible.forEach((painting, index) => {
@@ -98,107 +87,86 @@ export async function setupGallery() {
 
     if (visible.length > 0) {
       count.textContent = `Showing ${visible.length} of ${paintings.length} paintings`;
-    } else if (choice === lib.Filter.Favorites && favorites.size === 0) {
-      count.textContent = 'No favorites yet. Tap ♡ on a painting to save it.';
     } else {
-      count.textContent = `Nothing matches "${text}". Try another title or choose All.`;
+      count.textContent = 'No paintings here. Try another title or filter.';
     }
   }
 
-  function renderFavoriteCount() {
+  function renderFavorites() {
     favoriteCount.textContent = favorites.size;
-    clearFavorites.hidden = favorites.size === 0;
-  }
+    clearButton.hidden = favorites.size === 0;
 
-  function renderRecent(titles) {
-    const list = recentBox.querySelector('ul');
-    list.innerHTML = '';
-
-    for (const title of titles) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = title;
-      button.dataset.title = title;
-
-      const item = document.createElement('li');
-      item.append(button);
-      list.append(item);
-    }
-    recentBox.hidden = titles.length === 0;
-  }
-
-  // ---- favorites ----
-  favorites.onChange(() => {
-    renderFavoriteCount();
     if (choice === lib.Filter.Favorites) {
       render();
     } else {
-      // Only update the hearts, no need to rebuild every card.
-      grid.querySelectorAll('.fav').forEach((button) => {
-        setFavoriteButton(button, favorites.has(button.dataset.title));
+      grid.querySelectorAll('.fav').forEach((heart) => {
+        updateHeart(heart, favorites.has(heart.dataset.title));
       });
     }
-  });
+  }
 
-  clearFavorites.addEventListener('click', () => favorites.clear());
+  function renderRecent() {
+    const list = recentBox.querySelector('ul');
+    list.innerHTML = '';
 
-  // The `storage` event fires in OTHER tabs of the same site when
-  // localStorage changes, so favorites stay in sync across tabs.
+    for (const title of recent.items) {
+      const item = document.createElement('li');
+      item.append(createElement('button', '', title));
+      list.append(item);
+    }
+    recentBox.hidden = recent.size === 0;
+  }
+
+  // Favorites
+  favorites.onChange(renderFavorites);
+  clearButton.addEventListener('click', () => favorites.clear());
+
+  // Another tab changed the favorites.
   window.addEventListener('storage', (event) => {
     if (event.key === favorites.key) favorites.reload();
   });
 
-  // ---- recently viewed (sessionStorage) ----
+  // Recently viewed
   recent.onChange(renderRecent);
-  renderRecent(recent.items);
-
   recentBox.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
 
-    const list = paintings.filter((p) => recent.has(p.title));
-    const index = list.findIndex((p) => p.title === button.dataset.title);
-    openModal(list, index);
+    const index = paintings.findIndex((p) => p.title === button.textContent);
+    openModal(paintings, index);
   });
 
-  // ---- filters, search, sort ----
+  // Filter, search and sort
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
       filterButtons.forEach((other) => {
-        other.classList.remove('active');
-        other.setAttribute('aria-pressed', 'false');
+        other.classList.toggle('active', other === button);
+        other.setAttribute('aria-pressed', other === button);
       });
-
-      button.classList.add('active');
-      button.setAttribute('aria-pressed', 'true');
       choice = button.dataset.category;
       render();
     });
   });
 
-  // debounce: wait until the user stops typing for 200 ms before filtering.
   search.addEventListener('input', debounce(render, 200));
   sort.addEventListener('change', render);
 
-  // Press "/" anywhere to jump to the search box.
+  // The "/" key jumps to the search box.
   document.addEventListener('keydown', (event) => {
-    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(
-      event.target.tagName
-    );
-    const modalIsOpen = document.body.classList.contains('no-scroll');
-    if (event.key === '/' && !typing && !modalIsOpen) {
+    const isTyping = event.target.matches('input, select');
+    const isModalOpen = document.body.classList.contains('no-scroll');
+
+    if (event.key === '/' && !isTyping && !isModalOpen) {
       event.preventDefault();
       search.focus();
     }
   });
 
-  // ---- cards: event delegation ----
-  // One listener on the grid handles clicks on every card, because the
-  // click event bubbles up from the card to the grid.
+  // Cards: one listener on the grid works for all of them.
   grid.addEventListener('click', (event) => {
-    const favorite = event.target.closest('.fav');
-    if (favorite) {
-      favorites.toggle(favorite.dataset.title);
+    const heart = event.target.closest('.fav');
+    if (heart) {
+      favorites.toggle(heart.dataset.title);
       return;
     }
 
@@ -207,32 +175,27 @@ export async function setupGallery() {
   });
 
   grid.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || !event.target.classList.contains('card'))
-      return;
-    // Without this the same Enter press also "clicks" the close button,
-    // because openModal() moves the focus there, and the viewer closes at once.
-    event.preventDefault();
-    openModal(visible, Number(event.target.dataset.index));
+    if (event.key === 'Enter' && event.target.matches('.card')) {
+      event.preventDefault(); // or the same Enter would press the X button
+      openModal(visible, Number(event.target.dataset.index));
+    }
   });
 
-  // mouseover/mouseout bubble too, so they also work with delegation.
   grid.addEventListener('mouseover', (event) => {
     const card = event.target.closest('.card');
-    if (!card) return;
-    hint.textContent = visible[card.dataset.index]?.about ?? '';
+    if (card) hint.textContent = visible[card.dataset.index].about;
   });
 
-  grid.addEventListener('mouseout', (event) => {
-    if (!grid.contains(event.relatedTarget)) hint.textContent = '';
+  grid.addEventListener('mouseleave', () => {
+    hint.textContent = '';
   });
 
-  // ---- surprise me ----
-  let lastSurprise = -1;
   surprise.addEventListener('click', () => {
-    lastSurprise = lib.randomIndex(paintings, lastSurprise);
-    openModal(paintings, lastSurprise);
+    lastRandom = lib.randomIndex(paintings, lastRandom);
+    openModal(paintings, lastRandom);
   });
 
-  renderFavoriteCount();
   render();
+  renderFavorites();
+  renderRecent();
 }

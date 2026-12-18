@@ -21,7 +21,7 @@ describe('getFieldError', () => {
     expect(getFieldError('name', 'Ani')).toBe('');
   });
 
-  // Boundary value analysis: test right below and right at the limit.
+  // 9 characters and 10 characters
   test('message needs at least the minimum length', () => {
     expect(getFieldError('message', 'a'.repeat(MIN_MESSAGE - 1))).not.toBe('');
     expect(getFieldError('message', 'a'.repeat(MIN_MESSAGE))).toBe('');

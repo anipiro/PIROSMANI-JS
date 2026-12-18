@@ -1,8 +1,7 @@
 import { loadImage } from './utils.js';
 
-// setupModal returns the `open` function. `open`, `show` and `close` are
-// closures: they keep using `items` and `current` from this scope.
-export function setupModal(onShow = () => {}) {
+// Returns the open() function. onShow is called for every painting shown.
+export function setupModal(onShow) {
   const modal = document.getElementById('modal');
   const frame = modal.querySelector('.modal-frame');
   const image = modal.querySelector('img');
@@ -11,31 +10,28 @@ export function setupModal(onShow = () => {}) {
   const prevButton = modal.querySelector('.modal-prev');
   const nextButton = modal.querySelector('.modal-next');
 
-  let items = [];
+  let paintings = [];
   let current = 0;
-  let opener = null;
+  let lastFocus = null;
 
   function show(index) {
-    current = (index + items.length) % items.length;
-    const painting = items[current];
+    // After the last painting comes the first one again.
+    current = (index + paintings.length) % paintings.length;
+    const painting = paintings[current];
 
     image.src = painting.image;
     image.alt = painting.alt;
     caption.textContent = painting.caption;
     onShow(painting);
 
-    // Load the next picture in the background so "next" feels instant.
-    const next = items[(current + 1) % items.length];
-    loadImage(next.image)
-      .then(() => console.debug(`Preloaded ${next.title}`))
-      .catch((error) => console.warn(error.message));
+    // Load the next picture early.
+    const next = paintings[(current + 1) % paintings.length];
+    loadImage(next.image).catch((error) => console.warn(error.message));
   }
 
   function open(list, index) {
-    if (list.length === 0 || index < 0) return;
-
-    opener = document.activeElement;
-    items = list;
+    lastFocus = document.activeElement;
+    paintings = list;
     show(index);
     modal.classList.add('open');
     document.body.classList.add('no-scroll');
@@ -45,31 +41,23 @@ export function setupModal(onShow = () => {}) {
   function close() {
     modal.classList.remove('open');
     document.body.classList.remove('no-scroll');
-    opener?.focus(); // give focus back to the card that opened it
+    lastFocus?.focus();
   }
 
-  closeButton.addEventListener('click', close);
-  prevButton.addEventListener('click', () => show(current - 1));
-  nextButton.addEventListener('click', () => show(current + 1));
-
-  // A click on the dark background closes the viewer...
+  // A click on the dark background or on the X closes the viewer.
   modal.addEventListener('click', close);
 
-  // ...but a click on the picture must not. stopPropagation stops the click
-  // here, so it never bubbles up to the modal's listener above.
+  // These clicks must not reach the modal, or it would close.
   frame.addEventListener('click', (event) => event.stopPropagation());
-  [prevButton, nextButton, closeButton].forEach((button) =>
-    button.addEventListener('click', (event) => event.stopPropagation())
-  );
 
-  // When someone copies the caption, add where it came from.
-  caption.addEventListener('copy', (event) => {
-    const selected = document.getSelection().toString();
-    event.clipboardData.setData(
-      'text/plain',
-      `${selected}\n— Niko Pirosmani (public domain)`
-    );
-    event.preventDefault();
+  prevButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+    show(current - 1);
+  });
+
+  nextButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+    show(current + 1);
   });
 
   document.addEventListener('keydown', (event) => {

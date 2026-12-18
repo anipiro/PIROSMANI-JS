@@ -1,29 +1,19 @@
-// Node.js script (lecture 7): prints a coloured report about the gallery data.
-// Run it with: npm run stats
+// Prints how many paintings there are: npm run stats
 import { readFile } from 'node:fs/promises';
 import chalk from 'chalk';
 import { countBySubject, parsePaintings } from '../js/lib/index.js';
 
-const dataUrl = new URL('../data/paintings.json', import.meta.url);
-
 try {
-  const json = JSON.parse(await readFile(dataUrl, 'utf8'));
-  const paintings = parsePaintings(json);
+  const text = await readFile('data/paintings.json', 'utf8');
+  const paintings = parsePaintings(JSON.parse(text));
 
-  console.log(chalk.bold.yellow('\nPIROSMANI gallery data\n'));
+  console.log(chalk.yellow('PIROSMANI gallery'));
 
-  for (const [subject, count = 0] of countBySubject(paintings)) {
-    const bar = '■'.repeat(count);
-    console.log(
-      `${chalk.cyan(subject.padEnd(10))} ${chalk.green(bar)} ${count}`
-    );
+  for (const [subject, count] of countBySubject(paintings)) {
+    console.log(chalk.cyan(subject), chalk.green('■'.repeat(count)), count);
   }
-
-  const dated = paintings.filter((p) => /\d{4}/.test(p.details));
-  console.log(
-    `\n${chalk.bold(paintings.length)} paintings, ${chalk.bold(dated.length)} with a known year.\n`
-  );
+  console.log('Total:', paintings.length);
 } catch (error) {
-  console.error(chalk.red(`Could not read the data: ${error.message}`));
+  console.error(chalk.red(error.message));
   process.exitCode = 1;
 }

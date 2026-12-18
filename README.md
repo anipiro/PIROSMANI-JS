@@ -52,7 +52,7 @@ There is no build step: the browser runs the same files that are in the reposito
 | `js/timeline.js` | Opening and closing the biography timeline |
 | `js/form.js` | Contact form checks and draft |
 | `js/quiz.js` | `Quiz` class with private fields |
-| `js/utils.js` | `debounce`, `loadImage`, `wait`, `slugify` |
+| `js/utils.js` | `createElement`, `debounce`, `wait`, `loadImage` |
 | `js/lib/*.js` | Filtering, sorting and validation |
 | `tests/*.test.js` | Jest tests for `js/lib/` |
 | `scripts/stats.js` | Node script that prints a coloured report of the data with chalk |

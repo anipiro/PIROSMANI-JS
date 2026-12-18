@@ -1,31 +1,29 @@
-// Closure: the returned function keeps access to `timer` and `fn`
-// even after debounce() itself has finished running.
-export function debounce(fn, delay = 300) {
-  let timer;
-
-  return function (...args) {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn.apply(this, args), delay);
-  };
+export function createElement(tag, className, text = '') {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
 }
 
-// Promise constructor: resolves when the image has loaded, rejects on error.
-export function loadImage(src) {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.addEventListener('load', () => resolve(image));
-    image.addEventListener('error', () =>
-      reject(new Error(`Could not load ${src}`))
-    );
-    image.src = src;
-  });
+// Waits until the calls stop, then runs the callback once.
+export function debounce(callback, delay) {
+  let timer;
+
+  return function () {
+    clearTimeout(timer);
+    timer = setTimeout(callback, delay);
+  };
 }
 
 export function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// "Actress Margarita" -> "actress-margarita"
-export function slugify(text) {
-  return text.toLowerCase().trim().split(/\s+/).join('-');
+export function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('Could not load ' + src));
+    image.src = src;
+  });
 }

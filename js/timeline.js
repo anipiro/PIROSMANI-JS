@@ -1,63 +1,52 @@
-// Biography timeline: each year can be opened and closed (lecture 3: DOM).
+import { createElement } from './utils.js';
 
 export function setupTimeline() {
   const timeline = document.querySelector('.timeline');
   if (!timeline) return;
 
   const toggleAll = document.getElementById('toggleAll');
+  const items = timeline.children;
+  const openItems = timeline.getElementsByClassName('open'); // live collection
 
-  // getElementsByClassName returns a LIVE collection: it always shows the
-  // current elements with that class, even ones added later.
-  const openItems = timeline.getElementsByClassName('open');
-
-  // Classic for loop over the <li> children.
-  for (let i = 0; i < timeline.children.length; i++) {
-    const item = timeline.children[i];
-    const heading = item.querySelector('h3');
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'timeline-toggle';
-    button.textContent = heading.textContent;
-    button.setAttribute('aria-expanded', 'false');
+  // Put a button inside every heading and hide the text under it.
+  for (let i = 0; i < items.length; i++) {
+    const heading = items[i].querySelector('h3');
+    const button = createElement(
+      'button',
+      'timeline-toggle',
+      heading.textContent
+    );
 
     heading.textContent = '';
     heading.append(button);
-
-    // The text <p> is the element right after the heading.
     heading.nextElementSibling.hidden = true;
   }
 
   function setItem(item, isOpen) {
     item.classList.toggle('open', isOpen);
-    item
-      .querySelector('.timeline-toggle')
-      .setAttribute('aria-expanded', String(isOpen));
     item.querySelector('p').hidden = !isOpen;
-  }
+    item.querySelector('button').setAttribute('aria-expanded', isOpen);
 
-  function updateToggleAll() {
-    const allOpen = openItems.length === timeline.children.length;
+    const allOpen = openItems.length === items.length;
     toggleAll.textContent = allOpen ? 'Close all' : 'Open all';
   }
 
   timeline.addEventListener('click', (event) => {
-    const button = event.target.closest('.timeline-toggle');
+    const button = event.target.closest('button');
     if (!button) return;
 
-    // Walk up the tree: button -> h3 -> li.
-    const item = button.parentElement.parentElement;
+    const item = button.parentElement.parentElement; // button -> h3 -> li
     setItem(item, !item.classList.contains('open'));
-    updateToggleAll();
   });
 
   toggleAll.addEventListener('click', () => {
-    const openThem = openItems.length < timeline.children.length;
-    for (const item of timeline.children) setItem(item, openThem);
-    updateToggleAll();
+    const shouldOpen = openItems.length < items.length;
+    for (const item of items) {
+      setItem(item, shouldOpen);
+    }
   });
 
-  // Open the first year so the visitor sees how it works.
-  setItem(timeline.firstElementChild, true);
-  updateToggleAll();
+  for (const item of items) {
+    setItem(item, item === timeline.firstElementChild);
+  }
 }

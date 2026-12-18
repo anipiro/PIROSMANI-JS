@@ -1,31 +1,15 @@
-// Small helpers around document.cookie (lecture 10).
-// document.cookie is one string like "theme=light; visits=3".
+const YEAR = 60 * 60 * 24 * 365; // in seconds
 
-const DAY = 24 * 60 * 60; // seconds
-
-export function setCookie(name, value, days = 365) {
-  const parts = [
-    `${encodeURIComponent(name)}=${encodeURIComponent(value)}`,
-    'path=/',
-    `max-age=${days * DAY}`,
-    'SameSite=Lax',
-  ];
-
-  // `secure` only works over HTTPS (GitHub Pages), not on http://localhost.
-  if (location.protocol === 'https:') parts.push('secure');
-
-  document.cookie = parts.join('; ');
+export function setCookie(name, value) {
+  document.cookie = `${name}=${value}; path=/; max-age=${YEAR}; SameSite=Lax`;
 }
 
 export function getCookie(name) {
-  // Compare encoded names: decoding a foreign, broken cookie would throw.
-  const wanted = encodeURIComponent(name);
+  const cookies = document.cookie.split('; ');
 
-  for (const pair of document.cookie.split('; ')) {
-    const [key, ...rest] = pair.split('=');
-    if (key === wanted) {
-      return decodeURIComponent(rest.join('='));
-    }
+  for (const cookie of cookies) {
+    const [key, value] = cookie.split('=');
+    if (key === name) return value;
   }
   return null;
 }

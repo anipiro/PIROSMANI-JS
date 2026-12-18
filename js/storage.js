@@ -1,35 +1,30 @@
-// Constructor function + prototype methods (lecture 5).
-// A StorageBox keeps one JSON value under one key.
-// `kind` is 'localStorage' or 'sessionStorage'. window[kind] is read inside
-// try, because a browser that blocks storage throws an error right there.
-export function StorageBox(kind, key) {
-  this.kind = kind;
+// type is 'localStorage' or 'sessionStorage'
+export function StorageBox(type, key) {
+  this.type = type;
   this.key = key;
 }
 
-// Methods live on the prototype, so every StorageBox shares one copy of them.
-StorageBox.prototype.read = function (fallback) {
+StorageBox.prototype.read = function (defaultValue) {
   try {
-    const text = window[this.kind].getItem(this.key);
-    return text === null ? fallback : JSON.parse(text);
+    const text = window[this.type].getItem(this.key);
+    return text ? JSON.parse(text) : defaultValue;
   } catch {
-    // Broken JSON or storage blocked by the browser.
-    return fallback;
+    return defaultValue;
   }
 };
 
 StorageBox.prototype.write = function (value) {
   try {
-    window[this.kind].setItem(this.key, JSON.stringify(value));
+    window[this.type].setItem(this.key, JSON.stringify(value));
   } catch (error) {
-    console.warn('Could not save to storage:', error);
+    console.warn(error);
   }
 };
 
 StorageBox.prototype.remove = function () {
   try {
-    window[this.kind].removeItem(this.key);
+    window[this.type].removeItem(this.key);
   } catch (error) {
-    console.warn('Could not remove from storage:', error);
+    console.warn(error);
   }
 };

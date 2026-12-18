@@ -18,31 +18,29 @@ export function showGreeting() {
   }
 }
 
-// Counts visits in a cookie. sessionStorage remembers that this tab was
-// already counted, so moving between pages does not add more visits.
 export function countVisit() {
   const box = document.getElementById('visits');
   if (!box) return;
 
-  // Cookies are always strings, so convert to a number. Number(null) is 0.
   let visits = Number(getCookie('visits')) || 0;
 
+  // Count each tab only once, not every page.
   const counted = new StorageBox('sessionStorage', 'visit-counted');
-
   if (!counted.read(false)) {
     visits++;
-    setCookie('visits', String(visits));
+    setCookie('visits', visits);
     counted.write(true);
   }
 
-  box.textContent =
-    visits <= 1
-      ? 'Welcome! This is your first visit.'
-      : `Welcome back. This is visit number ${visits}.`;
+  if (visits <= 1) {
+    box.textContent = 'Welcome! This is your first visit.';
+  } else {
+    box.textContent = `Welcome back. This is visit number ${visits}.`;
+  }
 
   const favorites = new Favorites();
   if (favorites.size > 0) {
-    box.textContent += ` ${favorites.describe()}`;
+    box.textContent += ' ' + favorites.describe();
   }
 }
 

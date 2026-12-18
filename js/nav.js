@@ -5,32 +5,28 @@ export function setupNav() {
 
   function setOpen(isOpen) {
     list.classList.toggle('open', isOpen);
-    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-expanded', isOpen);
   }
 
   toggle.addEventListener('click', () => {
     setOpen(!list.classList.contains('open'));
   });
 
-  // Capturing phase (third argument `true`): this runs on the way DOWN,
-  // before any inner handler can call stopPropagation(), so a click
-  // anywhere outside the menu always closes it.
+  // Close the menu on a click outside it. `true` means the capturing phase.
   document.addEventListener(
     'click',
     (event) => {
-      const insideMenu = event.target.closest('nav, .nav-toggle');
-      if (!insideMenu) setOpen(false);
+      if (!event.target.closest('nav, .nav-toggle')) setOpen(false);
     },
     true
   );
 
-  // Some servers (for example `npx serve`) open gallery.html as /gallery,
-  // so the ".html" ending is removed before comparing.
-  const withoutEnding = (path) => path.replace('.html', '');
-  const page = withoutEnding(location.pathname.split('/').pop()) || 'index';
+  // Mark the link of the current page.
+  const file = location.pathname.split('/').pop();
+  const page = file.replace('.html', '') || 'index';
 
   list.querySelectorAll('a').forEach((link) => {
-    if (withoutEnding(link.getAttribute('href')) === page) {
+    if (link.getAttribute('href') === page + '.html') {
       link.classList.add('active');
       link.setAttribute('aria-current', 'page');
     }

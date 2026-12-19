@@ -4,3 +4,4 @@ coverage/
 *.css
 *.md
 package-lock.json
+js/lib/

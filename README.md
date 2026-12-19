@@ -2,7 +2,7 @@
 
 A static tribute website to Niko Pirosmani, the self-taught Georgian painter known for his works on black oilcloth.
 
-**Live site:** https://anipiro.github.io/PIROSMANI/
+**Live site:** https://anipiro.github.io/PIROSMANI-JS/
 
 ![Home page](screenshots/home-desktop.png)
 
@@ -29,13 +29,13 @@ A static tribute website to Niko Pirosmani, the self-taught Georgian painter kno
 | Pages | HTML5, one file per page |
 | Styling | CSS3, one stylesheet (`css/style.css`) with a light theme |
 | Behaviour | Vanilla JavaScript, ES modules, no framework |
-| Gallery logic | Plain functions in `js/lib/`, separate from the DOM code |
+| Gallery logic | TypeScript in `src/`, compiled by `tsc` into `js/lib/` |
 | Data | `data/paintings.json`, loaded with `fetch` |
 | Tests | Jest |
 | Code quality | ESLint, Prettier, Husky and lint-staged |
 | Hosting | GitHub Pages |
 
-There is no build step: the browser runs the same files that are in the repository. The five pages all load `js/main.js`, which imports the other modules and starts each one.
+The compiled files in `js/lib/` are in the repository, so the site runs without a build. After changing a `.ts` file, run `npm run build`. The five pages all load `js/main.js`, which imports the other modules and starts each one.
 
 | File | What it does |
 | --- | --- |
@@ -53,7 +53,8 @@ There is no build step: the browser runs the same files that are in the reposito
 | `js/form.js` | Contact form checks and draft |
 | `js/quiz.js` | `Quiz` class with private fields |
 | `js/utils.js` | `createElement`, `debounce`, `wait`, `loadImage` |
-| `js/lib/*.js` | Filtering, sorting and validation |
+| `src/*.ts` | Filtering, sorting and validation, written in TypeScript |
+| `js/lib/*.js` | The same files compiled to JavaScript, not edited by hand |
 | `tests/*.test.js` | Jest tests for `js/lib/` |
 | `scripts/stats.js` | Node script that prints a coloured report of the data with chalk |
 
@@ -75,6 +76,7 @@ Node 22 is listed in `.nvmrc` (`nvm use`).
 
 ```sh
 npm install        # also sets up the Git hooks (Husky)
+npm run build      # compile src/*.ts into js/lib/
 npm test           # run the Jest tests
 npm run lint       # ESLint
 npm run format     # Prettier

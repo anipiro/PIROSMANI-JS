@@ -1,7 +1,12 @@
-//freeze, rom mnishvnelobebi ver sheicvalos
-export const Filter = Object.freeze({
-  All: 'all',
-  Favorites: 'favorites',
-});
-
-export const SUBJECTS = ['animals', 'portraits', 'everyday'];
+//enum, rcheuli filtris mnishvnelobebi
+export var Filter;
+(function (Filter) {
+    Filter["All"] = "all";
+    Filter["Favorites"] = "favorites";
+})(Filter || (Filter = {}));
+//freeze, rom masivi ver sheicvalos
+export const SUBJECTS = Object.freeze([
+    'animals',
+    'portraits',
+    'everyday',
+]);

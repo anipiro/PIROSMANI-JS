@@ -4,10 +4,12 @@
   "description": "A tribute website to Niko Pirosmani",
   "type": "module",
   "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watchAll",
     "lint": "eslint .",
-    "format": "prettier --write \"**/*.js\"",
+    "format": "prettier --write \"**/*.{js,ts}\"",
     "stats": "node scripts/stats.js",
     "serve": "npx serve .",
     "prepare": "husky"
@@ -16,7 +18,8 @@
     "*.js": [
       "eslint --fix",
       "prettier --write"
-    ]
+    ],
+    "*.ts": "prettier --write"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -27,6 +30,7 @@
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3"
   }
 }

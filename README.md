@@ -11,12 +11,12 @@ A static tribute website to Niko Pirosmani, the self-taught Georgian painter kno
 - **Home page.** A greeting that changes with the time of day, a visit counter kept in a cookie, and a "painting of the day" picked from the gallery data by date.
 - **Light and dark theme.** The ☀/☾ button switches the theme. The choice is saved in a cookie and applied before the page is drawn, so there is no flash.
 - **Biography.** A short life story and a timeline whose years open and close.
-- **Gallery.** Eight paintings loaded from a JSON file. Filter by subject, search by title (press `/` to jump to the search box), sort A–Z or Z–A, or press "Surprise me".
+- **Gallery.** Eight paintings loaded from a JSON file. Filter by subject, search by title, sort A–Z or Z–A, or press "Surprise me".
 - **Favorites.** The ♡ on each card saves the painting in `localStorage`. Favorites stay after the browser is closed and stay in sync between open tabs.
 - **Recently viewed.** The last four paintings opened in this tab, kept in `sessionStorage`.
 - **Image viewer.** Clicking a painting opens it large with its caption. Previous and next buttons, the arrow keys and Escape all work, and the next picture is loaded in the background.
 - **Style page with a quiz.** Six cards describe Pirosmani's technique, followed by a four-question quiz. The best score is saved.
-- **Contact form.** Each field is checked on blur and while typing. The painting list is filled from the JSON data. A draft is kept in `sessionStorage` while the tab is open (without the email address). The form is a front-end demo: it shows a success message but does not send anything.
+- **Contact form.** Each field is checked on blur and again on submit. The painting list is filled from the JSON data. A draft is kept in `sessionStorage` while the tab is open (without the email address). The form is a front-end demo: it shows a success message but does not send anything.
 
 ![Gallery page with filters, search and sorting](screenshots/gallery-desktop.png)
 
@@ -62,8 +62,8 @@ There is no build step: the browser runs the same files that are in the reposito
 The scripts use ES modules and `fetch`, so the pages must be served over HTTP. Opening `index.html` straight from the file system will not load them.
 
 ```sh
-git clone https://github.com/anipiro/PIROSMANI.git
-cd PIROSMANI
+git clone https://github.com/anipiro/PIROSMANI-JS.git
+cd PIROSMANI-JS
 npx serve .
 ```
 

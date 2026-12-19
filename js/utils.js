@@ -1,3 +1,4 @@
+//qmnis elements klasit da teqstit
 export function createElement(tag, className, text = '') {
   const element = document.createElement(tag);
   element.className = className;
@@ -5,20 +6,22 @@ export function createElement(tag, className, text = '') {
   return element;
 }
 
-// Waits until the calls stop, then runs the callback once.
+//elodeba sanam gamodzaxeba shewydeba da mere ertxel ushvebs
 export function debounce(callback, delay) {
   let timer;
 
   return function (...args) {
-    clearTimeout(timer);
+    clearTimeout(timer); //dzvel taimers vauqmeb
     timer = setTimeout(() => callback(...args), delay);
   };
 }
 
+//promise romelic ms milliwamis mere sruldeba
 export function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+//surati chaitvirta resolve, ver chaitvirta reject
 export function loadImage(src) {
   return new Promise((resolve, reject) => {
     const image = new Image();

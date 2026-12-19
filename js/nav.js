@@ -1,3 +1,4 @@
+//mobiluris menu da aqtiuri linki
 export function setupNav() {
   const toggle = document.querySelector('.nav-toggle');
   const list = document.querySelector('.nav-list');
@@ -12,7 +13,7 @@ export function setupNav() {
     setOpen(!list.classList.contains('open'));
   });
 
-  // Close the menu on a click outside it. `true` means the capturing phase.
+  //menius garet dacherisas ixureba, true nishnavs capturing fazas
   document.addEventListener(
     'click',
     (event) => {
@@ -21,7 +22,7 @@ export function setupNav() {
     true
   );
 
-  // Mark the link of the current page.
+  //vpoulob romel gverdze var da mag links vnishnav
   const file = location.pathname.split('/').pop();
   const page = file.replace('.html', '') || 'index';
 
@@ -33,6 +34,7 @@ export function setupNav() {
   });
 }
 
+//zemot asvlis ghilaki, 400px-is mere chndeba
 export function setupToTop() {
   const button = document.getElementById('toTop');
   if (!button) return;

@@ -9,7 +9,7 @@ import { setupGallery } from './gallery.js';
 import { setupForm } from './form.js';
 import { setupTimeline } from './timeline.js';
 
-// The quiz file is loaded only on the page that has a quiz.
+//qvizis faili iq gamochndeba sadac qvizi gvaqvs
 async function loadQuiz() {
   const box = document.getElementById('quiz');
   if (!box) return;
@@ -23,6 +23,7 @@ async function loadQuiz() {
   }
 }
 
+//yvela nawils rtavs
 function start() {
   setupNav();
   setupToTop();
@@ -36,8 +37,10 @@ function start() {
   loadQuiz();
 }
 
+//HTML roca mzadaa rtavs mtel saits
 document.addEventListener('DOMContentLoaded', start);
 
+//load ufro gvian xdeba, roca suratebic chaitvirta
 window.addEventListener('load', () => {
-  document.body.classList.add('loaded');
+  console.log('Page is fully loaded');
 });

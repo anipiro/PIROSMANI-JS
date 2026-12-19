@@ -1,6 +1,7 @@
 import { StorageBox } from './storage.js';
 import { createElement } from './utils.js';
 
+//kitxvebi, answer aris swori pasuxis indexi
 const questions = [
   {
     text: 'What did Pirosmani usually paint on?',
@@ -37,6 +38,7 @@ const questions = [
 ];
 
 class Quiz {
+  //private velebi, garedan ver shecvlian
   #score = 0;
   #current = 0;
 
@@ -50,12 +52,14 @@ class Quiz {
     return this.#current === this.questions.length;
   }
 
+  //tavidan iwyebs
   start() {
     this.#score = 0;
     this.#current = 0;
     this.showQuestion();
   }
 
+  //kitxvas da pasuxebis ghilakebs xatavs
   showQuestion() {
     const { text, options } = this.questions[this.#current];
     const step = `Question ${this.#current + 1} of ${this.questions.length}`;
@@ -75,12 +79,13 @@ class Quiz {
     );
   }
 
+  //amowmebs archeul pasuxs
   checkAnswer(index) {
     const correct = this.questions[this.#current].answer;
     const buttons = this.box.querySelectorAll('.quiz-option');
 
     buttons.forEach((button) => {
-      button.disabled = true;
+      button.disabled = true; //meored rom ver upasuxos
     });
     buttons[correct].classList.add('right');
 
@@ -101,6 +106,7 @@ class Quiz {
     }
   }
 
+  //shedegi, tu saukesoa localStorage-shi vinaxav
   showResult() {
     const total = this.questions.length;
     const best = this.best.read(0);
@@ -119,6 +125,7 @@ class Quiz {
     this.addButton('Try again', () => this.start());
   }
 
+  //qmnis ghilaks da qvizshi amatebs
   addButton(text, onClick) {
     const button = createElement('button', 'btn', text);
     button.addEventListener('click', onClick);
@@ -127,6 +134,7 @@ class Quiz {
   }
 }
 
+//default export, main.js amas import()-it idzaxebs
 export default function setupQuiz(box) {
   const quiz = new Quiz(questions, box);
   quiz.start();

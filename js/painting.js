@@ -2,9 +2,10 @@ import { parsePaintings } from './lib/validate.js';
 
 const DATA_URL = new URL('../data/paintings.json', import.meta.url);
 
-let request = null;
+let request = null; //aq inaxeba motxovna
 
 export default class Painting {
+  //destructuringit vigeb velebs jsonis obieqtidan
   constructor({ title, image, category, details, about }) {
     this.title = title;
     this.image = image;
@@ -12,7 +13,7 @@ export default class Painting {
     this.details = details;
     this.about = about;
 
-    // The id cannot be changed or deleted.
+    //id-is shecvla an washla ar sheidzleba
     Object.defineProperty(this, 'id', {
       value: title.toLowerCase().split(' ').join('-'),
       writable: false,
@@ -21,6 +22,7 @@ export default class Painting {
     });
   }
 
+  //warwera didi naxatis qvesh
   get caption() {
     return `${this.title} — ${this.details}`;
   }
@@ -29,7 +31,7 @@ export default class Painting {
     return `${this.title} by Niko Pirosmani`;
   }
 
-  // The request is saved, so the file is downloaded only once.
+  //motxovnas vinaxav, rom faili mxolod ertxel chamoitvirtos
   static loadAll() {
     if (!request) {
       request = fetch(DATA_URL)

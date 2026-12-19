@@ -1,6 +1,6 @@
 import { loadImage } from './utils.js';
 
-// Returns the open() function. onShow is called for every painting shown.
+//didi naxatis panjara, abrunebs open funqcias
 export function setupModal(onShow) {
   const modal = document.getElementById('modal');
   const frame = modal.querySelector('.modal-frame');
@@ -15,7 +15,7 @@ export function setupModal(onShow) {
   let lastFocus = null;
 
   function show(index) {
-    // After the last painting comes the first one again.
+    //bolo naxatidan isev pirveli brundeba
     current = (index + paintings.length) % paintings.length;
     const painting = paintings[current];
 
@@ -24,30 +24,32 @@ export function setupModal(onShow) {
     caption.textContent = painting.caption;
     onShow(painting);
 
-    // Load the next picture early.
+    //shemdegi potos chatvirtva adre
     const next = paintings[(current + 1) % paintings.length];
     loadImage(next.image).catch((error) => console.warn(error.message));
   }
 
+  //xsnis panjaras, list aris naxatebi da index romeli achvenos
   function open(list, index) {
+    //vimaxsovreb ra iyo archeuli, rom daxurvisas iq davbrunde
     lastFocus = document.activeElement;
     paintings = list;
     show(index);
     modal.classList.add('open');
-    document.body.classList.add('no-scroll');
+    document.body.classList.add('no-scroll'); //ukana gverdi aghar moisqrolos
     closeButton.focus();
   }
 
   function close() {
     modal.classList.remove('open');
     document.body.classList.remove('no-scroll');
-    lastFocus?.focus();
+    lastFocus?.focus(); //dzvel adgilas vbrundebi
   }
 
-  // A click on the dark background or on the X closes the viewer.
+  //muq fonze an X-ze dacherisas ixureba
   modal.addEventListener('click', close);
 
-  // These clicks must not reach the modal, or it would close.
+  //naxatze dachera modalamde ar unda avides, torem daixureba
   frame.addEventListener('click', (event) => event.stopPropagation());
 
   prevButton.addEventListener('click', (event) => {
@@ -60,6 +62,7 @@ export function setupModal(onShow) {
     show(current + 1);
   });
 
+  //klaviatura: Escape xuravs, isrebi naxats cvlis
   document.addEventListener('keydown', (event) => {
     if (!modal.classList.contains('open')) return;
 

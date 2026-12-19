@@ -378,8 +378,6 @@ footer.site-footer{
 /*  form feedback  */
 input.invalid,textarea.invalid{border-color:#e07a6a}
 .field-error{color:#e07a6a;font-size:.88rem;min-height:1.2em}
-.counter{align-self:flex-end;color:var(--muted);font-size:.85rem}
-.form-msg.error{color:#e07a6a}
 button.btn:disabled{opacity:.6;cursor:wait;transform:none}
 
 @media (max-width:820px){
@@ -411,7 +409,7 @@ button.btn:disabled{opacity:.6;cursor:wait;transform:none}
 [data-theme="light"] input,[data-theme="light"] textarea,[data-theme="light"] select,
 [data-theme="light"] .quiz-option{background:#fffdf8}
 [data-theme="light"] input:focus,[data-theme="light"] textarea:focus,[data-theme="light"] select:focus{background:#fff}
-[data-theme="light"] .field-error,[data-theme="light"] .form-msg.error{color:#a83a2c}
+[data-theme="light"] .field-error{color:#a83a2c}
 [data-theme="light"] .feature::before{background:var(--accent)}
 @media (max-width:820px){
   [data-theme="light"] .nav-list{background:rgba(243,234,216,0.99)}
@@ -474,7 +472,6 @@ body.no-scroll{overflow:hidden}
 .modal-frame{display:flex;flex-direction:column;align-items:center}
 
 /*  contact extras  */
-.field.focused label,.field.focused legend{color:var(--accent)}
 fieldset.radios{padding:14px 18px;background:none;flex-direction:row;flex-wrap:wrap;gap:8px 22px}
 fieldset.radios legend{font-size:.85rem;color:var(--muted);padding:0 6px}
 fieldset.radios label{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.98rem;color:var(--ink);cursor:pointer}

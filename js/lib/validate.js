@@ -1,9 +1,10 @@
 import { SUBJECTS } from './filter.js';
 
+//regex: teqsti @ teqsti . teqsti
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_MESSAGE = 10;
 
-// Returns the error text, or '' when the value is fine.
+//abrunebs shecdomis teqsts, tu yvelaferi sworia cariels
 export function getFieldError(field, text) {
   const value = text.trim();
 
@@ -22,6 +23,7 @@ export function getFieldError(field, text) {
   return '';
 }
 
+//amowmebs aqvs tu ara naxats sachiro velebi
 function isPainting(item) {
   return (
     typeof item?.title === 'string' &&
@@ -30,7 +32,7 @@ function isPainting(item) {
   );
 }
 
-// Keeps only the correct paintings from the JSON file.
+//jsonidan mxolod swor naxatebs tovebs
 export function parsePaintings(data) {
   if (!Array.isArray(data)) {
     throw new Error('Painting data must be an array.');

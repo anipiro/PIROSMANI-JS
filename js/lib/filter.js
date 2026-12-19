@@ -1,3 +1,4 @@
+//freeze, rom mnishvnelobebi ver sheicvalos
 export const Filter = Object.freeze({
   All: 'all',
   Favorites: 'favorites',

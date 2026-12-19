@@ -5,17 +5,18 @@ import * as lib from './lib/index.js';
 import { createElement, debounce } from './utils.js';
 
 function updateHeart(button, isFavorite) {
-  button.textContent = isFavorite ? '♥' : '♡';
-  button.setAttribute('aria-pressed', isFavorite);
-  button.setAttribute('aria-label', `Favorite: ${button.dataset.title}`);
+  button.textContent = isFavorite ? '♥' : '♡'; //ternary rcheulia u ara
+  button.setAttribute('aria-pressed', isFavorite); //aria-pressed chartulia tu ara amowmebs
 }
 
+//tito naxatze axali barati
 function createCard(painting, index, isFavorite) {
   const card = createElement('article', 'card');
-  card.tabIndex = 0; // the card can be reached with the Tab key
+  card.tabIndex = 0; //klaviaturidan wvdoma
   card.dataset.index = index;
   card.dataset.id = painting.id;
 
+  //jer itvirteba mere gamochndeba
   const image = document.createElement('img');
   image.alt = painting.alt;
   image.addEventListener('load', () => image.classList.add('loaded'));
@@ -26,11 +27,12 @@ function createCard(painting, index, isFavorite) {
   updateHeart(heart, isFavorite);
 
   const body = createElement('div', 'card-body');
+  //sataurs da detalebs vamateb
   body.append(
     createElement('h3', '', painting.title),
     createElement('p', '', painting.details)
   );
-
+  //appendit vsvam
   card.append(image, heart, body);
   return card;
 }
@@ -38,7 +40,7 @@ function createCard(painting, index, isFavorite) {
 export async function setupGallery() {
   const grid = document.querySelector('.gallery-grid');
   if (!grid) return;
-
+  //elementebis povna
   const filterButtons = document.querySelectorAll('.filter');
   const search = document.getElementById('search');
   const sort = document.getElementById('sort');
@@ -48,13 +50,13 @@ export async function setupGallery() {
   const clearButton = document.getElementById('clearFavorites');
   const favoriteCount = document.getElementById('favCount');
   const recentBox = document.getElementById('recent');
-
+  //klasebisgan ori obieqtis sheqmna
   const favorites = new Favorites();
   const recent = new RecentList();
   const openModal = setupModal((painting) => recent.add(painting.title));
 
-  let paintings = []; // all paintings
-  let visible = []; // paintings on the screen now
+  let paintings = [];
+  let visible = [];
   let choice = lib.Filter.All;
   let lastRandom = -1;
 
@@ -62,7 +64,6 @@ export async function setupGallery() {
     paintings = await Painting.loadAll();
   } catch (error) {
     console.error(error);
-    // fetch gives a TypeError when there is no internet
     if (error instanceof TypeError) {
       count.textContent = 'You seem to be offline.';
     } else {
@@ -71,6 +72,7 @@ export async function setupGallery() {
     return;
   }
 
+  //arhcvenis mixedvit gamoaqvs naxati anu filtravs, alagebs
   function render() {
     const found = lib.filterPaintings(
       paintings,
@@ -80,25 +82,22 @@ export async function setupGallery() {
     );
     visible = lib.sortPaintings(found, sort.value);
 
-    grid.innerHTML = '';
+    grid.innerHTML = ''; //dzvel baratebs shlis axali ro daixatos
     visible.forEach((painting, index) => {
       grid.append(createCard(painting, index, favorites.has(painting.title)));
     });
 
-    if (visible.length > 0) {
-      count.textContent = `Showing ${visible.length} of ${paintings.length} paintings`;
-    } else {
-      count.textContent = 'No paintings here. Try another title or filter.';
-    }
+    count.textContent = `Showing ${visible.length} of ${paintings.length} paintings`;
   }
 
   function renderFavorites() {
-    favoriteCount.textContent = favorites.size;
+    favoriteCount.textContent = favorites.size; //anaxlebs ricxvs
     clearButton.hidden = favorites.size === 0;
 
     if (choice === lib.Filter.Favorites) {
-      render();
+      render(); //ra daixatos tavidan
     } else {
+      //rcheulis siidan gaqroba
       grid.querySelectorAll('.fav').forEach((heart) => {
         updateHeart(heart, favorites.has(heart.dataset.title));
       });
@@ -106,6 +105,7 @@ export async function setupGallery() {
   }
 
   function renderRecent() {
+    //bolos nanaxi naxatebis naxva
     const list = recentBox.querySelector('ul');
     list.innerHTML = '';
 
@@ -117,84 +117,75 @@ export async function setupGallery() {
     recentBox.hidden = recent.size === 0;
   }
 
-  // Favorites
+  //rcheulis shecvlisas render daiwyos
   favorites.onChange(renderFavorites);
   clearButton.addEventListener('click', () => favorites.clear());
-
-  // Another tab changed the favorites.
+  //sxva tabshi cvlilebas magebinebs
   window.addEventListener('storage', (event) => {
     if (event.key === favorites.key) favorites.reload();
   });
 
-  // Recently viewed
   recent.onChange(renderRecent);
   recentBox.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
+    const button = event.target.closest('button'); //vigeb ra gilaks daachira
     if (!button) return;
-
+    //naxatis nomers vigeb da vpoulon
     const index = paintings.findIndex((p) => p.title === button.textContent);
     openModal(paintings, index);
   });
 
-  // Filter, search and sort
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
       filterButtons.forEach((other) => {
-        other.classList.toggle('active', other === button);
+        other.classList.toggle('active', other === button); //monishnos
         other.setAttribute('aria-pressed', other === button);
       });
-      choice = button.dataset.category;
+      choice = button.dataset.category; //vigeb kategorias datasetidan
       render();
     });
   });
 
+  //0.2 wami elodeba rom ar daxatos
   search.addEventListener('input', debounce(render, 200));
-  sort.addEventListener('change', render);
+  sort.addEventListener('change', render); //changezea dalageba
 
-  // The "/" key jumps to the search box.
-  document.addEventListener('keydown', (event) => {
-    const isTyping = event.target.matches('input, select');
-    const isModalOpen = document.body.classList.contains('no-scroll');
-
-    if (event.key === '/' && !isTyping && !isModalOpen) {
-      event.preventDefault();
-      search.focus();
-    }
-  });
-
-  // Cards: one listener on the grid works for all of them.
+  //closestit isev vigeb daachires tu ara guls tu barats
   grid.addEventListener('click', (event) => {
     const heart = event.target.closest('.fav');
     if (heart) {
       favorites.toggle(heart.dataset.title);
       return;
     }
-
+    //gulze rcheuli icvleba, baratze didi xedi irtveba
     const card = event.target.closest('.card');
     if (card) openModal(visible, Number(card.dataset.index));
   });
 
+  //klaviaturit wvdoma
   grid.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && event.target.matches('.card')) {
-      event.preventDefault(); // or the same Enter would press the X button
+      //enterit fokusi baratzea da vxsni
+      event.preventDefault(); //gaxsnis nacvlad panjara rom ar daxuros
       openModal(visible, Number(event.target.dataset.index));
     }
   });
-
+  //vpoulob barats, vigeb barats daachires? mag nomrit vigeb da vachveneb
   grid.addEventListener('mouseover', (event) => {
     const card = event.target.closest('.card');
     if (card) hint.textContent = visible[card.dataset.index].about;
   });
 
   grid.addEventListener('mouseleave', () => {
-    hint.textContent = '';
+    hint.textContent = ''; //agwera ishleba
   });
 
+  //shemtxvevits achvenebs ogond winas itvaliswinebs
   surprise.addEventListener('click', () => {
     lastRandom = lib.randomIndex(paintings, lastRandom);
     openModal(paintings, lastRandom);
   });
 
+  //am sams imitoro shevsebuli iyos gverdi tavidanve
   render();
   renderFavorites();
   renderRecent();

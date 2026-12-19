@@ -1,9 +1,10 @@
-// type is 'localStorage' or 'sessionStorage'
+//constructor funqcia, type aris localStorage an sessionStorage
 export function StorageBox(type, key) {
   this.type = type;
   this.key = key;
 }
 
+//kitxulobs, tu araferia defaultValue-s abrunebs
 StorageBox.prototype.read = function (defaultValue) {
   try {
     const text = window[this.type].getItem(this.key);
@@ -13,6 +14,7 @@ StorageBox.prototype.read = function (defaultValue) {
   }
 };
 
+//inaxavs, obieqts teqstad vaqcev stringify-it
 StorageBox.prototype.write = function (value) {
   try {
     window[this.type].setItem(this.key, JSON.stringify(value));
@@ -21,6 +23,7 @@ StorageBox.prototype.write = function (value) {
   }
 };
 
+//shlis
 StorageBox.prototype.remove = function () {
   try {
     window[this.type].removeItem(this.key);

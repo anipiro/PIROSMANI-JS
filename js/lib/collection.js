@@ -1,5 +1,6 @@
 import { Filter, SUBJECTS } from './filter.js';
 
+//jer kategoriit filtravs, mere saxelit edzebs
 export function filterPaintings(list, choice, text, favorites = []) {
   const query = text.trim().toLowerCase();
   let result = list;
@@ -16,7 +17,7 @@ export function filterPaintings(list, choice, text, favorites = []) {
 }
 
 export function sortPaintings(list, order) {
-  const copy = list.slice(); // sort() would change the original array
+  const copy = list.slice(); //asli, radgan sort namdvil masivs cvlis
 
   if (order === 'az') {
     copy.sort((a, b) => a.title.localeCompare(b.title));
@@ -26,7 +27,7 @@ export function sortPaintings(list, order) {
   return copy;
 }
 
-// Returns pairs like ['animals', 3].
+//abrunebs wyvilebs, magalitad ['animals', 3]
 export function countBySubject(list) {
   return SUBJECTS.map((subject) => {
     const found = list.filter((painting) => painting.category === subject);
@@ -34,7 +35,7 @@ export function countBySubject(list) {
   });
 }
 
-// A random index that is different from the previous one.
+//shemtxveviti indexi, romelic winas ar emtxveva
 export function randomIndex(list, previous = -1) {
   if (list.length < 2) return list.length - 1;
 

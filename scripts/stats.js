@@ -1,4 +1,4 @@
-// Prints how many paintings there are: npm run stats
+//terminalshi gamoaqvs ramdeni naxatia: npm run stats
 import { readFile } from 'node:fs/promises';
 import chalk from 'chalk';
 import { countBySubject, parsePaintings } from '../js/lib/index.js';
